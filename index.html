@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FF6B5C">
+<title>Miami Beach · Mayo 2026</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+  :root {
+    /* Base */
+    --bg: #FFF7EE;
+    --bg-deep: #FFEAD8;
+    --surface: #FFFFFF;
+    --surface-warm: #FFFAF2;
+    --ink: #1B1B2F;
+    --ink-soft: #3D3D52;
+    --muted: #8B8593;
+    --border: #F2E5D2;
+    --border-soft: #FAEEDB;
+    --shadow-sm: 0 1px 3px rgba(75, 45, 30, 0.06);
+    --shadow-md: 0 4px 14px rgba(75, 45, 30, 0.08);
+    --shadow-lg: 0 12px 40px rgba(75, 45, 30, 0.12);
+
+    /* Brand · Miami sunset */
+    --coral: #FF6B5C;
+    --coral-deep: #FF4D7C;
+    --coral-soft: #FFE3DE;
+    --peach: #FFA978;
+    --peach-soft: #FFE0CB;
+    --gold: #E89020;
+    --gold-soft: #FFEFCE;
+    --ocean: #0A4D5C;
+    --ocean-mid: #1A8A9E;
+    --ocean-soft: #D6EEF2;
+    --palm: #1A5C48;
+    --pink: #EC4B8E;
+    --pink-soft: #FFD9E8;
+
+    /* Gradients */
+    --sunset: linear-gradient(135deg, #FF3E7F 0%, #FF6B5C 35%, #FF9763 65%, #FFCC8A 100%);
+    --sunset-soft: linear-gradient(135deg, #FFE0E8 0%, #FFE3DE 50%, #FFEAD2 100%);
+    --ocean-grad: linear-gradient(135deg, #0A4D5C 0%, #1A8A9E 100%);
+    --dusk: linear-gradient(180deg, #2D3B6B 0%, #6E3D7A 30%, #C8527A 60%, #FF8B5C 85%, #FFCC8A 100%);
+
+    /* Who */
+    --who-both-bg: #DDF1F4;
+    --who-both-fg: #08667A;
+    --who-her-bg: #FFE0EE;
+    --who-her-fg: #C8377A;
+    --who-you-bg: #FFE0D8;
+    --who-you-fg: #B84A2C;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(circle at 8% 8%, rgba(255, 169, 120, 0.10), transparent 35%),
+      radial-gradient(circle at 92% 30%, rgba(236, 75, 142, 0.06), transparent 40%),
+      radial-gradient(circle at 30% 95%, rgba(26, 138, 158, 0.05), transparent 40%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  /* ━━━━━━━━━━ HEADER ━━━━━━━━━━ */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--dusk);
+    padding: 2.2rem 1.5rem 2.4rem;
+    color: #fff;
+  }
+  /* Sun */
+  .sun {
+    position: absolute;
+    right: -40px; top: 30px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle at 35% 35%, #FFE39A 0%, #FFB872 35%, #FF7A5C 70%, transparent 75%);
+    border-radius: 50%;
+    filter: blur(0.4px);
+    opacity: 0.92;
+    animation: sunRise 3s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes sunRise {
+    0% { transform: translateY(60px) scale(0.7); opacity: 0; }
+    60% { opacity: 0.95; }
+    100% { transform: translateY(0) scale(1); opacity: 0.92; }
+  }
+  /* Sunburst rays */
+  .rays {
+    position: absolute;
+    right: -60px; top: 10px;
+    width: 220px; height: 220px;
+    pointer-events: none;
+    opacity: 0.18;
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Palm silhouettes */
+  .palm {
+    position: absolute;
+    bottom: -10px;
+    opacity: 0.55;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+  }
+  .palm-left { left: -20px; height: 220px; transform: rotate(-6deg); }
+  .palm-right { right: 20px; height: 160px; opacity: 0.4; transform: rotate(8deg); }
+  /* Horizon line */
+  .horizon {
+    position: absolute;
+    left: 0; right: 0; bottom: 70px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+  .eyebrow {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: rgba(255,255,255,0.5);
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(2.4rem, 9vw, 3.6rem);
+    line-height: 0.95;
+    letter-spacing: -1.5px;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: #FFE39A;
+    font-variation-settings: "opsz" 144;
+  }
+  .hero .dates {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 400;
+    margin-top: 0.6rem;
+  }
+  .hero .dates span { color: #FFE39A; }
+  .countdown {
+    display: inline-flex; align-items: baseline; gap: 0.5rem;
+    margin-top: 1.1rem;
+    padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 100px;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .countdown-num {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #FFE39A;
+    line-height: 1;
+  }
+  .countdown::before {
+    content: '✦';
+    color: #FFE39A;
+    font-size: 0.7rem;
+  }
+
+  /* ━━━━━━━━━━ NAV ━━━━━━━━━━ */
+  .nav-wrap {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 247, 238, 0.85);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border-bottom: 1px solid rgba(242, 229, 210, 0.7);
+  }
+  .nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 0.5rem;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: none; border: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.78rem; font-weight: 600;
+    color: var(--muted);
+    padding: 1rem 0.85rem;
+    cursor: pointer; white-space: nowrap;
+    position: relative;
+    transition: color 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem; right: 0.85rem; bottom: 0;
+    height: 2px;
+    background: var(--sunset);
+    border-radius: 2px 2px 0 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s cubic-bezier(.2,.7,.2,1);
+  }
+  .tab-btn.active { color: var(--ink); }
+  .tab-btn.active::after { transform: scaleX(1); }
+
+  /* ━━━━━━━━━━ CONTENT ━━━━━━━━━━ */
+  .content {
+    padding: 1.8rem 1.1rem 5rem;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: panelIn 0.35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-head {
+    margin-bottom: 1.6rem;
+    display: flex; flex-direction: column; gap: 0.2rem;
+  }
+  .section-eyebrow {
+    font-size: 0.66rem; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--coral);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-eyebrow::before, .section-eyebrow::after {
+    content: ''; flex: 0 0 18px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--coral));
+  }
+  .section-eyebrow::after {
+    background: linear-gradient(90deg, var(--coral), transparent);
+    flex: 1;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+    font-weight: 600;
+    font-style: italic;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .cat-label {
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink-soft);
+    margin: 1.8rem 0 0.85rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .cat-label .dot {
+    width: 6px; height: 6px;
+    background: var(--coral);
+    border-radius: 50%;
+  }
+
+  /* ━━━━━━━━━━ DAY BLOCK ━━━━━━━━━━ */
+  .day-block { margin-bottom: 2.3rem; }
+  .day-header {
+    display: flex; align-items: center; gap: 0.9rem;
+    margin-bottom: 1.1rem;
+  }
+  .day-chip {
+    font-family: 'Fraunces', serif;
+    font-size: 0.82rem; font-weight: 600;
+    font-style: italic;
+    padding: 0.35rem 0.95rem;
+    border-radius: 100px;
+    background: var(--gold-soft);
+    color: #A66B0B;
+    border: 1px solid rgba(232, 144, 32, 0.25);
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .day-chip.feria {
+    background: var(--coral-soft);
+    color: #B83E48;
+    border-color: rgba(255, 77, 124, 0.25);
+  }
+  .day-chip.calm {
+    background: var(--ocean-soft);
+    color: var(--ocean);
+    border-color: rgba(10, 77, 92, 0.2);
+  }
+  .day-divider {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ━━━━━━━━━━ TIMELINE ━━━━━━━━━━ */
+  .tl {
+    display: flex; flex-direction: column;
+    position: relative;
+    padding-left: 0;
+  }
+  .tl-row {
+    --time-col: 60px;
+    --track-gap: 1.5rem;
+    display: grid;
+    grid-template-columns: var(--time-col) 1fr;
+    column-gap: var(--track-gap);
+    align-items: start;
+    position: relative;
+    padding-bottom: 0.65rem;
+  }
+  /* Vertical line — sits in the middle of the gap, AFTER the time column */
+  .tl-row::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--time-col) + var(--track-gap) / 2 - 0.5px);
+    top: 24px; bottom: -4px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--border) 0%, var(--border) 70%, transparent 100%);
+  }
+  .tl-row:last-child::before { display: none; }
+  /* Dot — same X axis as line, no transform offset (so hover scale doesn't shift it) */
+  .tl-row::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--time-col) + var(--track-gap) / 2 - 5px);
+    top: 18px;
+    width: 10px; height: 10px;
+    background: var(--surface);
+    border: 2px solid var(--coral);
+    border-radius: 50%;
+    z-index: 2;
+    transition: transform 0.2s;
+    transform-origin: center;
+  }
+  .tl-row:hover::after { transform: scale(1.3); }
+
+  .tl-time {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-align: right;
+    padding-top: 0.85rem;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    line-height: 1.2;
+    /* Allow wrapping so long labels like "Si hay tiempo" don't crowd the dot */
+    word-break: keep-all;
+    hyphens: none;
+  }
+  .tl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .tl-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 107, 92, 0.3);
+    transform: translateY(-1px);
+  }
+  .tl-card-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem; margin-bottom: 0.3rem;
+  }
+  .tl-title {
+    font-size: 0.9rem; font-weight: 600;
+    color: var(--ink); line-height: 1.3;
+  }
+  .tl-desc {
+    font-size: 0.79rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .who-tag {
+    font-size: 0.62rem; font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 100px;
+    white-space: nowrap; flex-shrink: 0;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .who-both { background: var(--who-both-bg); color: var(--who-both-fg); }
+  .who-her { background: var(--who-her-bg); color: var(--who-her-fg); }
+  .who-you { background: var(--who-you-bg); color: var(--who-you-fg); }
+
+  /* ━━━━━━━━━━ CARDS ━━━━━━━━━━ */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.7rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--sunset);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 107, 92, 0.3);
+    transform: translateY(-1px);
+  }
+  .card:hover::before { opacity: 1; }
+  .card-top {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem; margin-bottom: 0.25rem;
+  }
+  .card-name {
+    font-size: 0.95rem; font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .card-rating {
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    background: var(--gold-soft);
+    padding: 0.1rem 0.5rem;
+    border-radius: 100px;
+    border: 1px solid rgba(232, 144, 32, 0.2);
+  }
+  .card-addr {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 0.55rem;
+    line-height: 1.4;
+  }
+  .card-note {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 0.7rem;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+  .tag {
+    font-size: 0.65rem; font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 100px;
+    border: 1px solid;
+    letter-spacing: 0.2px;
+  }
+  .tag-g { color: #16704A; border-color: rgba(22, 112, 74, 0.25); background: rgba(22, 112, 74, 0.06); }
+  .tag-b { color: var(--ocean); border-color: rgba(10, 77, 92, 0.25); background: rgba(10, 77, 92, 0.06); }
+  .tag-a { color: #A66B0B; border-color: rgba(232, 144, 32, 0.3); background: rgba(232, 144, 32, 0.07); }
+  .tag-r { color: #B83E48; border-color: rgba(255, 77, 124, 0.25); background: rgba(255, 77, 124, 0.06); }
+  .tag-p { color: var(--pink); border-color: rgba(236, 75, 142, 0.25); background: rgba(236, 75, 142, 0.06); }
+
+  .map-link {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.73rem; font-weight: 600;
+    color: var(--ocean);
+    text-decoration: none;
+    padding: 0.35rem 0.85rem;
+    border-radius: 100px;
+    border: 1px solid rgba(10, 77, 92, 0.25);
+    background: var(--surface-warm);
+    transition: all 0.2s;
+  }
+  .map-link:hover {
+    background: var(--ocean);
+    color: white;
+    border-color: var(--ocean);
+    transform: translateX(2px);
+  }
+
+  /* ━━━━━━━━━━ TODO ━━━━━━━━━━ */
+  .todo-progress {
+    margin-bottom: 1.6rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .todo-prog-label {
+    display: flex; justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.78rem; color: var(--ink-soft);
+    margin-bottom: 0.65rem;
+    font-weight: 500;
+  }
+  .todo-prog-pct {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    font-weight: 600;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .todo-prog-bar {
+    height: 6px;
+    background: var(--bg-deep);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .todo-prog-fill {
+    height: 100%;
+    background: var(--sunset);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(.2,.7,.2,1);
+    position: relative;
+  }
+  .todo-prog-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2.5s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .todo-item {
+    display: flex; align-items: center; gap: 0.95rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.55rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .todo-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 107, 92, 0.3);
+  }
+  .todo-item.done { opacity: 0.5; }
+  .todo-item.done .todo-label { text-decoration: line-through; color: var(--muted); }
+  .check-box {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 0.7rem;
+    color: transparent;
+    transition: all 0.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .todo-item.done .check-box {
+    background: var(--sunset);
+    border-color: transparent;
+    color: white;
+    transform: scale(1.05);
+  }
+  .todo-body { flex: 1; min-width: 0; }
+  .todo-label {
+    font-size: 0.9rem; font-weight: 600;
+    color: var(--ink);
+  }
+  .todo-sub {
+    font-size: 0.74rem; color: var(--muted);
+    margin-top: 0.12rem;
+    line-height: 1.4;
+  }
+  .todo-cat {
+    font-size: 0.65rem; font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 100px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* ━━━━━━━━━━ TIPS ━━━━━━━━━━ */
+  .tip-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ocean);
+    border-radius: 12px;
+    padding: 0.95rem 1.05rem;
+    box-shadow: var(--shadow-sm);
+    display: flex; gap: 0.85rem;
+    transition: all 0.2s;
+  }
+  .tip-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateX(2px);
+  }
+  .tip-card.warn { border-left-color: var(--gold); }
+  .tip-card.danger { border-left-color: var(--coral-deep); }
+  .tip-card.good { border-left-color: #16704A; }
+  .tip-card.info { border-left-color: var(--pink); }
+  .tip-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+  .tip-title {
+    font-size: 0.86rem; font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: var(--ink);
+  }
+  .tip-body {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .tip-section-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin: 1.6rem 0 0.85rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .tip-section-title:first-child { margin-top: 0; }
+
+  /* ━━━━━━━━━━ IMPRESCINDIBLES ━━━━━━━━━━ */
+  .must-intro {
+    background: var(--sunset-soft);
+    border: 1px solid rgba(255, 107, 92, 0.18);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem;
+    margin-bottom: 1.6rem;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    position: relative;
+    overflow: hidden;
+  }
+  .must-intro::before {
+    content: '✦';
+    position: absolute;
+    right: 0.8rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.4rem;
+    color: rgba(255, 107, 92, 0.18);
+    font-style: normal;
+  }
+  .must-section-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.18rem;
+    color: var(--ink);
+    margin: 2rem 0 0.9rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .must-section-title:first-of-type { margin-top: 0.3rem; }
+  .must-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.05rem 1.15rem;
+    margin-bottom: 0.7rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .must-card.top {
+    background:
+      linear-gradient(135deg, #FFFCF6 0%, #FFFFFF 50%, #FFF6EA 100%);
+    border-color: rgba(255, 107, 92, 0.2);
+  }
+  .must-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--sunset);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .must-card.top::before { opacity: 1; }
+  .must-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 107, 92, 0.35);
+  }
+  .must-card:hover::before { opacity: 1; }
+  .must-rank {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 0.85;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    min-width: 56px;
+    text-align: center;
+    flex-shrink: 0;
+    letter-spacing: -2px;
+    padding-top: 0.1rem;
+  }
+  .must-rank-small {
+    font-size: 1.7rem;
+    line-height: 1;
+    min-width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+    padding-top: 0.2rem;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
+  }
+  .must-body { flex: 1; min-width: 0; }
+  .must-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.2px;
+    line-height: 1.25;
+  }
+  .must-desc {
+    font-size: 0.81rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 0.7rem;
+  }
+  .must-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.95rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 600;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px dashed var(--border);
+    letter-spacing: 0.1px;
+  }
+  .meta-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.25rem; }
+  .map-toolbar {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    margin-bottom: 0.7rem;
+    align-items: center;
+  }
+  .toolbar-group {
+    display: flex; flex-wrap: wrap; gap: 0.35rem;
+  }
+  .toolbar-group + .toolbar-group {
+    border-left: 1px solid var(--border);
+    padding-left: 0.5rem; margin-left: 0.25rem;
+  }
+  .filter-btn {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    letter-spacing: 0.2px;
+  }
+  .filter-btn:hover {
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+  .filter-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: white;
+  }
+  .filter-btn.active.coral {
+    background: var(--sunset);
+    border-color: transparent;
+  }
+  #map {
+    height: 460px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: #e8eef2;
+  }
+  .map-legend {
+    display: flex; flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .legend-item {
+    display: flex; align-items: center;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    border: 2px solid white;
+  }
+
+  /* Custom Leaflet pin */
+  .pin-wrap {
+    position: relative;
+    width: 36px; height: 44px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.28));
+    /* Animation on the INNER wrapper, NOT the leaflet marker container —
+       otherwise it overrides Leaflet's positioning transform */
+    animation: pinDrop 0.45s cubic-bezier(.2,.7,.3,1) both;
+  }
+  @keyframes pinDrop {
+    0% { transform: translateY(-16px) scale(0.6); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .pin-shape {
+    position: absolute; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex; align-items: center; justify-content: center;
+    border: 2.5px solid white;
+  }
+  .pin-emoji {
+    transform: rotate(45deg);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* HOTEL — Albion Hotel · golden glowing star */
+  .hotel-marker {
+    position: relative;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 4px 8px rgba(232, 144, 32, 0.45));
+    animation: pinDrop 0.55s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .hotel-marker::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFF1B8 0%, #FFD46B 35%, #E89020 75%, #B86C0A 100%);
+    box-shadow:
+      0 0 0 3px white,
+      0 0 0 5px rgba(232, 144, 32, 0.5),
+      0 2px 8px rgba(0,0,0,0.25);
+  }
+  .hotel-marker::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(232, 144, 32, 0.4);
+    animation: hotelPulse 2.2s ease-out infinite;
+  }
+  @keyframes hotelPulse {
+    0% { box-shadow: 0 0 0 5px rgba(232, 144, 32, 0.5); opacity: 1; }
+    100% { box-shadow: 0 0 0 18px rgba(232, 144, 32, 0); opacity: 0; }
+  }
+  .hotel-marker .star {
+    position: relative; z-index: 2;
+    font-size: 22px;
+    line-height: 1;
+    color: white;
+    text-shadow: 0 1px 3px rgba(120, 70, 0, 0.5);
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .leaflet-popup-content-wrapper {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-lg) !important;
+    padding: 2px !important;
+  }
+  .leaflet-popup-content {
+    margin: 12px 14px !important;
+    font-family: 'Manrope', sans-serif !important;
+    line-height: 1.4 !important;
+  }
+  .leaflet-popup-tip { background: var(--surface) !important; }
+  .leaflet-popup-close-button { color: var(--muted) !important; padding: 6px 8px 0 0 !important; }
+  .popup-name {
+    font-family: 'Fraunces', serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.2rem;
+    display: block;
+  }
+  .popup-note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 0.55rem;
+    line-height: 1.45;
+  }
+  .popup-actions {
+    display: flex; gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+  .popup-btn {
+    flex: 1; text-align: center;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    background: var(--surface-warm);
+    transition: all 0.15s;
+  }
+  .popup-btn.primary {
+    background: var(--ocean-grad);
+    color: white;
+    border-color: transparent;
+  }
+  .popup-btn:hover { transform: translateY(-1px); }
+
+  /* Map stat strip */
+  .map-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .map-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 0.6rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .map-stat-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--ink);
+    line-height: 1;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .map-stat-lbl {
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  /* ━━━━━━━━━━ FOOTER ━━━━━━━━━━ */
+  .footer {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+  .footer-orn {
+    color: var(--coral);
+    margin: 0 0.5rem;
+  }
+
+  /* ━━━━━━━━━━ RESPONSIVE ━━━━━━━━━━ */
+  @media (max-width: 420px) {
+    .content { padding: 1.5rem 0.9rem 4rem; }
+    .tl-row { --time-col: 46px; --track-gap: 1.1rem; }
+    .map-stats { grid-template-columns: repeat(3, 1fr); }
+    .hero { padding: 1.8rem 1.2rem 2rem; }
+    .palm-left { height: 180px; }
+    .palm-right { height: 130px; }
+    .sun { width: 140px; height: 140px; right: -30px; top: 20px; }
+  }
+  @media (min-width: 720px) {
+    .tip-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ━━━━━━━━━━ HEADER ━━━━━━━━━━ -->
+<header class="hero">
+  <!-- Sunburst rays -->
+  <svg class="rays" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="none" stroke="#FFE39A" stroke-width="1.2">
+      <line x1="100" y1="0" x2="100" y2="200"/>
+      <line x1="0" y1="100" x2="200" y2="100"/>
+      <line x1="29" y1="29" x2="171" y2="171"/>
+      <line x1="171" y1="29" x2="29" y2="171"/>
+      <line x1="61" y1="0" x2="139" y2="200"/>
+      <line x1="139" y1="0" x2="61" y2="200"/>
+      <line x1="0" y1="61" x2="200" y2="139"/>
+      <line x1="0" y1="139" x2="200" y2="61"/>
+    </g>
+  </svg>
+
+  <!-- Sun -->
+  <div class="sun" aria-hidden="true"></div>
+
+  <!-- Horizon -->
+  <div class="horizon"></div>
+
+  <!-- Palm left -->
+  <svg class="palm palm-left" viewBox="0 0 100 220" aria-hidden="true">
+    <defs>
+      <linearGradient id="palmG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0A2030"/>
+        <stop offset="100%" stop-color="#1A1A3A"/>
+      </linearGradient>
+    </defs>
+    <path d="M48 220 Q47 150 52 90 Q53 60 50 50" stroke="url(#palmG)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- Fronds -->
+    <path d="M50 50 Q20 30 0 40 Q22 35 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q80 30 100 45 Q78 38 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q35 15 10 5 Q38 18 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q65 15 90 5 Q62 18 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q25 55 5 75 Q30 58 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q75 55 95 75 Q70 58 50 50" fill="url(#palmG)"/>
+    <path d="M50 50 Q50 25 48 0 Q52 25 50 50" fill="url(#palmG)"/>
+  </svg>
+
+  <!-- Palm right -->
+  <svg class="palm palm-right" viewBox="0 0 100 220" aria-hidden="true">
+    <path d="M48 220 Q47 150 52 90 Q53 60 50 50" stroke="#0A2030" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M50 50 Q20 30 0 40 Q22 35 50 50" fill="#0A2030"/>
+    <path d="M50 50 Q80 30 100 45 Q78 38 50 50" fill="#0A2030"/>
+    <path d="M50 50 Q35 15 10 5 Q38 18 50 50" fill="#0A2030"/>
+    <path d="M50 50 Q65 15 90 5 Q62 18 50 50" fill="#0A2030"/>
+    <path d="M50 50 Q25 55 5 75 Q30 58 50 50" fill="#0A2030"/>
+    <path d="M50 50 Q75 55 95 75 Q70 58 50 50" fill="#0A2030"/>
+  </svg>
+
+  <div class="hero-content">
+    <div class="eyebrow">Guía de fin de semana</div>
+    <h1>Miami <em>Beach</em></h1>
+    <div class="dates">Vie 30 May → Lun 2 Jun <span>·</span> Mayo 2026</div>
+    <div class="countdown">
+      Faltan <span class="countdown-num" id="cd-num">—</span> días para volar
+    </div>
+  </div>
+</header>
+
+<!-- ━━━━━━━━━━ NAV ━━━━━━━━━━ -->
+<div class="nav-wrap">
+  <nav class="nav" role="tablist">
+    <button class="tab-btn active" data-tab="plan" role="tab">📆 Itinerario</button>
+    <button class="tab-btn" data-tab="map" role="tab">🗺️ Mapa</button>
+    <button class="tab-btn" data-tab="must" role="tab">⭐ Imprescindibles</button>
+    <button class="tab-btn" data-tab="todo" role="tab">✅ To-Do</button>
+    <button class="tab-btn" data-tab="eat" role="tab">🍽️ Restaurantes</button>
+    <button class="tab-btn" data-tab="shop" role="tab">🛍️ Compras</button>
+    <button class="tab-btn" data-tab="tips" role="tab">💡 Tips</button>
+  </nav>
+</div>
+
+<main class="content">
+
+  <!-- ━━━━━━━━━━ PLAN ━━━━━━━━━━ -->
+  <section id="tab-plan" class="tab-panel active" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">El plan</div>
+      <h2 class="section-title">Tu fin de semana en la Magic City</h2>
+    </div>
+
+    <!-- VIE -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-chip">Viernes 30 · Llegada</div>
+        <div class="day-divider"></div>
+      </div>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-time">Tarde</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Check-in · Albion Hotel ★</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Instalarse en el icónico Art Deco de James Ave. Lincoln Road a 2 min andando — primera toma de contacto perfecta para reconocer terreno.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Noche</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Cena — Akash Indian Restaurant ⭐ 4.6</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">El hindú top de la zona, a 8 min andando. Reserva online antes. Cerrado los martes.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Tras cenar</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Paseo · Lincoln Road</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Calle peatonal con tiendas, terrazas y ambiente. Hasta la 1am. Hay buenos cafés y heladerías.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SÁB -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-chip feria">Sábado 31 · Día de feria</div>
+        <div class="day-divider"></div>
+      </div>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-time">Mañana</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Feria · Miami Beach Convention Center</span><span class="who-tag who-you">Tú</span></div>
+            <div class="tl-desc">A pie desde el hotel. Lleva agua y batería externa.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">10:00</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Brunch · Sola Miami Beach ⭐ 4.8</span><span class="who-tag who-her">Ella</span></div>
+            <div class="tl-desc">Collins Ave, 5 min del hotel. Mimosas sin límite y DJ junto a la piscina. El plan del día.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Mediodía</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Spa · The Standard Miami Beach</span><span class="who-tag who-her">Ella</span></div>
+            <div class="tl-desc">10 min en Uber. Hammam turco, piscina termal y vistas a la bahía. Reservar antes.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">18:00</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Walmart + Chick-fil-A · 2 en 1</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Tras salir de la feria. Walmart Supercenter (NE 163rd St) y Chick-fil-A a 2 min andando. Uber ~$15.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Noche</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Cena · Baia Beach Club</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Vista al skyline al atardecer. Mariscos, coctelería y ambiente romántico.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOM -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-chip feria">Domingo 1 · Día de feria</div>
+        <div class="day-divider"></div>
+      </div>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-time">Todo el día</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Feria · Miami Beach Convention Center</span><span class="who-tag who-you">Tú</span></div>
+            <div class="tl-desc">Segundo día completo.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Mediodía</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">iamBeachTennis — Ropa de pádel ⭐ 5.0</span><span class="who-tag who-her">Ella</span></div>
+            <div class="tl-desc">Abierto Dom 12-18h. Ropa de pádel para Dalvin y Manuel. NW 2nd Ave, 15 min Uber.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Tarde</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Wynwood Art District</span><span class="who-tag who-her">Ella</span></div>
+            <div class="tl-desc">Murales, galerías y mercadillo dominical. 20 min Uber desde el hotel.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Noche</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Best Buy + Cena · Rishtedar (Wynwood)</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Best Buy a 5 min del hotel para el cargador. Cena en Rishtedar (⭐4.7) — os encontráis directo si ella sigue en Wynwood.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LUN -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-chip calm">Lunes 2 · Vuelta</div>
+        <div class="day-divider"></div>
+      </div>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-time">Mañana</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Check-out + Chick-fil-A (si no fue el sáb)</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">Abre desde las 6:30am. Perfecto antes del aeropuerto. ⚠️ Cerrado los domingos.</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-time">Si hay tiempo</div>
+          <div class="tl-card">
+            <div class="tl-card-top"><span class="tl-title">Outlet · Dolphin Mall (opcional)</span><span class="who-tag who-both">Juntos</span></div>
+            <div class="tl-desc">35 min en Uber. Abre a las 10am. Solo si el vuelo es por la tarde-noche.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ MAPA ━━━━━━━━━━ -->
+  <section id="tab-map" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">Sobre el terreno</div>
+      <h2 class="section-title">Mapa interactivo</h2>
+    </div>
+
+    <div class="map-stats">
+      <div class="map-stat">
+        <div class="map-stat-num" id="stat-places">20</div>
+        <div class="map-stat-lbl">Sitios</div>
+      </div>
+      <div class="map-stat">
+        <div class="map-stat-num">4</div>
+        <div class="map-stat-lbl">Días</div>
+      </div>
+      <div class="map-stat">
+        <div class="map-stat-num">~$120</div>
+        <div class="map-stat-lbl">Uber total</div>
+      </div>
+    </div>
+
+    <div class="map-toolbar">
+      <div class="toolbar-group">
+        <button class="filter-btn coral active" data-filter="all">✦ Todos</button>
+        <button class="filter-btn" data-filter="hotel">🏨 Hotel</button>
+        <button class="filter-btn" data-filter="eat">🍽 Comer</button>
+        <button class="filter-btn" data-filter="shop">🛍 Compras</button>
+        <button class="filter-btn" data-filter="plan">📍 Actividades</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="filter-btn" data-layer="light">☀️ Claro</button>
+        <button class="filter-btn" data-layer="sat">🛰 Satélite</button>
+        <button class="filter-btn" id="btn-route">🛣 Líneas al hotel</button>
+        <button class="filter-btn" id="btn-fit">⊕ Centrar</button>
+      </div>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:radial-gradient(circle at 35% 30%, #FFF1B8 0%, #FFD46B 35%, #E89020 75%, #B86C0A 100%); border-color:white"></div>Albion Hotel ★</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FF6B5C"></div>Comer</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0A4D5C"></div>Compras</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EC4B8E"></div>Actividades · Feria</div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ IMPRESCINDIBLES ━━━━━━━━━━ -->
+  <section id="tab-must" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">No podéis volver sin verlo</div>
+      <h2 class="section-title">Imprescindibles de Miami</h2>
+    </div>
+
+    <div class="must-intro">
+      Lo que sí o sí hay que ver, ordenado por prioridad y momento ideal. La verdadera Magic City vive fuera de South Beach — compensa coger Uber.
+    </div>
+
+    <div class="must-section-title">⭐ Top 5 · Sí o sí</div>
+
+    <div class="must-card top">
+      <div class="must-rank">01</div>
+      <div class="must-body">
+        <div class="must-name">Ocean Drive · Distrito Art Deco</div>
+        <div class="must-desc">Fachadas pastel de los años 30, neones rosas y turquesas, Cadillacs antiguos aparcados, palmeras iluminadas. De noche es otra dimensión. La postal definitiva de Miami.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 5th-15th St</span>
+          <span class="meta-item">🚶 10 min andando</span>
+          <span class="meta-item">⏱️ 30-45 min</span>
+          <span class="meta-item">🌃 Mejor 7-10pm</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Imprescindible</span>
+          <span class="tag tag-p">Photo spot</span>
+          <span class="tag tag-g">Gratis</span>
+        </div>
+        <a href="https://maps.google.com/?q=Ocean+Drive+Miami+Beach+Art+Deco+District" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card top">
+      <div class="must-rank">02</div>
+      <div class="must-body">
+        <div class="must-name">Wynwood Walls</div>
+        <div class="must-desc">El museo de street art al aire libre más famoso del mundo. Murales gigantes de artistas internacionales que rotan cada año, y las calles alrededor son una galería entera de graffiti y arte urbano.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 2516 NW 2nd Ave</span>
+          <span class="meta-item">🚖 15-20 min</span>
+          <span class="meta-item">⏱️ 1.5-2h</span>
+          <span class="meta-item">☀️ Mejor mañana</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Imprescindible</span>
+          <span class="tag tag-p">Photo spot</span>
+          <span class="tag tag-a">$12 entrada</span>
+        </div>
+        <a href="https://maps.google.com/?q=Wynwood+Walls+2516+NW+2nd+Ave+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card top">
+      <div class="must-rank">03</div>
+      <div class="must-body">
+        <div class="must-name">South Pointe Park</div>
+        <div class="must-desc">La punta sur de Miami Beach. Cruceros gigantes entrando al puerto a metros, skyline a un lado, océano al otro, faro precioso y palmeras alineadas. Sunset garantizado.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 South Pointe Dr</span>
+          <span class="meta-item">🚖 10 min</span>
+          <span class="meta-item">⏱️ 45-60 min</span>
+          <span class="meta-item">🌅 Mejor atardecer</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Imprescindible</span>
+          <span class="tag tag-g">Gratis</span>
+          <span class="tag tag-b">Vistas</span>
+        </div>
+        <a href="https://maps.google.com/?q=South+Pointe+Park+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card top">
+      <div class="must-rank">04</div>
+      <div class="must-body">
+        <div class="must-name">Calle Ocho · Little Havana</div>
+        <div class="must-desc">El alma cubana de Miami. Señores jugando dominó en Máximo Gómez Park, gallos pintados en las paredes, ventanitas para el cortadito, salsa en cualquier esquina. La parte más auténtica de la ciudad.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 SW 8th St (13-17 Ave)</span>
+          <span class="meta-item">🚖 20 min</span>
+          <span class="meta-item">⏱️ 2h</span>
+          <span class="meta-item">☀️ Tarde</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Imprescindible</span>
+          <span class="tag tag-g">Cultural</span>
+          <span class="tag tag-a">Barato</span>
+        </div>
+        <a href="https://maps.google.com/?q=Calle+Ocho+Little+Havana+Miami+Domino+Park" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card top">
+      <div class="must-rank">05</div>
+      <div class="must-body">
+        <div class="must-name">Vizcaya Museum &amp; Gardens</div>
+        <div class="must-desc">Villa renacentista italiana de 1916 frente a Biscayne Bay. 70 habitaciones decoradas época, jardines geométricos, terrazas marítimas, embarcadero de piedra. Set de Bond, bodas reales, Beyoncé. Fotogénico hasta el último rincón.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 3251 S Miami Ave</span>
+          <span class="meta-item">🚖 20-25 min</span>
+          <span class="meta-item">⏱️ 2-3h</span>
+          <span class="meta-item">🎫 $25 · Reservar</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Imprescindible</span>
+          <span class="tag tag-p">Photo spot</span>
+          <span class="tag tag-b">Cultura</span>
+        </div>
+        <a href="https://maps.google.com/?q=Vizcaya+Museum+and+Gardens+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-section-title">📍 Si os queda hueco</div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🇪🇸</div>
+      <div class="must-body">
+        <div class="must-name">Española Way</div>
+        <div class="must-desc">Callejón peatonal con encanto mediterráneo, restaurantes con terraza, ambiente bohemio. A 4 min andando del Albion — perfecto para una copa rápida cualquier noche libre.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 14th-15th St</span>
+          <span class="meta-item">🚶 4 min del Albion</span>
+          <span class="meta-item">⏱️ 30-45 min</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-g">Cerquita</span>
+          <span class="tag tag-p">Bonito</span>
+        </div>
+        <a href="https://maps.google.com/?q=Espa%C3%B1ola+Way+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">📸</div>
+      <div class="must-body">
+        <div class="must-name">Lifeguard Towers de colores</div>
+        <div class="must-desc">Las casetas de socorrismo pastel son icono absoluto de Miami Beach. La de la 10th St (azul/morada) y la de la 13th St (rosa/turquesa) son las más fotografiadas. Photo stop obligatorio.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 10th-13th &amp; Ocean</span>
+          <span class="meta-item">🚶 10 min</span>
+          <span class="meta-item">⏱️ Photo stop</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-g">Gratis</span>
+          <span class="tag tag-p">Photo spot</span>
+        </div>
+        <a href="https://maps.google.com/?q=Miami+Beach+Lifeguard+Tower+10th+Street" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🎨</div>
+      <div class="must-body">
+        <div class="must-name">Pérez Art Museum (PAMM)</div>
+        <div class="must-desc">Arquitectura espectacular de Herzog &amp; de Meuron (los de la Tate Modern) sobre Biscayne Bay. Arte contemporáneo latinoamericano. Terrazas colgantes con plantas tropicales.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 1103 Biscayne Blvd</span>
+          <span class="meta-item">🚖 15 min</span>
+          <span class="meta-item">⏱️ 1.5-2h</span>
+          <span class="meta-item">🎫 $16</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-b">Arquitectura</span>
+          <span class="tag tag-r">Cierra miércoles</span>
+        </div>
+        <a href="https://maps.google.com/?q=Perez+Art+Museum+Miami+PAMM" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">⛵</div>
+      <div class="must-body">
+        <div class="must-name">Bayside + Boat Tour Star Island</div>
+        <div class="must-desc">Mercado al aire libre frente a la bahía con live music. Desde aquí salen los Star Island Tour (90 min) que pasa por las mansiones de Pharrell, Madonna, los Beckham y Shaq.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 401 Biscayne Blvd</span>
+          <span class="meta-item">🚖 15 min</span>
+          <span class="meta-item">⏱️ Tour 1.5h</span>
+          <span class="meta-item">🎫 $35-45</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-b">Boat tour</span>
+          <span class="tag tag-p">Mansiones famosos</span>
+        </div>
+        <a href="https://maps.google.com/?q=Bayside+Marketplace+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🏊</div>
+      <div class="must-body">
+        <div class="must-name">Venetian Pool · Coral Gables</div>
+        <div class="must-desc">Piscina pública construida en 1924 dentro de una cantera de coral. Cuevas, cascadas, mosaicos venecianos, puentes de piedra. Bañarte aquí es como bañarte en un decorado de película.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 2701 De Soto Blvd</span>
+          <span class="meta-item">🚖 25 min</span>
+          <span class="meta-item">⏱️ 2-3h</span>
+          <span class="meta-item">🎫 $20</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-b">Histórico</span>
+          <span class="tag tag-p">Único</span>
+        </div>
+        <a href="https://maps.google.com/?q=Venetian+Pool+Coral+Gables" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-section-title">🌟 Experiencias premium</div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🐊</div>
+      <div class="must-body">
+        <div class="must-name">Everglades en airboat</div>
+        <div class="must-desc">Hidrodeslizador por los pantanos, caimanes a 2 metros, fauna salvaje. Si el vuelo del lunes es por la tarde, plan completo de medio día. Compañías: Everglades Holiday Park o Sawgrass Recreation.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 45-60 min en coche</span>
+          <span class="meta-item">⏱️ Medio día</span>
+          <span class="meta-item">🎫 $40-65</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Si hay tiempo</span>
+          <span class="tag tag-b">Único</span>
+        </div>
+        <a href="https://maps.google.com/?q=Everglades+Holiday+Park" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🍸</div>
+      <div class="must-body">
+        <div class="must-name">Sunset desde un rooftop</div>
+        <div class="must-desc">Juvia (Lincoln Rd, 5 min del hotel), Sugarcane (Brickell), Watr at 1 Hotel (South Beach), Sparrow at The Goodtime. Cócteles + skyline + atardecer. Reservar mesa con vista.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 Varios</span>
+          <span class="meta-item">⏱️ 1.5h</span>
+          <span class="meta-item">🌅 Llegar 1h antes</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-p">Romántico</span>
+          <span class="tag tag-a">$$$</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🚁</div>
+      <div class="must-body">
+        <div class="must-name">Helicóptero sobre Miami</div>
+        <div class="must-desc">Vuelos de 15-30 min sobre South Beach, Star Island, skyline y Biscayne Bay. Salen del Watson Island Heliport. Caro pero la experiencia es brutal. Mejor al atardecer.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 Watson Island</span>
+          <span class="meta-item">⏱️ 1h total</span>
+          <span class="meta-item">🎫 $100-200/persona</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Caro</span>
+          <span class="tag tag-p">Inolvidable</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="must-section-title">💆 Para ella · Compras de gama alta</div>
+
+    <div class="must-card">
+      <div class="must-rank-small">💎</div>
+      <div class="must-body">
+        <div class="must-name">Bal Harbour Shops</div>
+        <div class="must-desc">El centro comercial más exclusivo de Miami. Hermès, Chanel, Dior, Cartier, Goyard, Saint Laurent. Al aire libre con jardines tropicales y estanques de koi. Plan ideal para una tarde mientras tú estás en la feria.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 9700 Collins Ave</span>
+          <span class="meta-item">🚖 15 min</span>
+          <span class="meta-item">⏱️ 2-3h</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Lujo</span>
+          <span class="tag tag-p">Solo ella</span>
+        </div>
+        <a href="https://maps.google.com/?q=Bal+Harbour+Shops" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="must-card">
+      <div class="must-rank-small">🛍️</div>
+      <div class="must-body">
+        <div class="must-name">Miami Design District</div>
+        <div class="must-desc">Distrito de lujo al aire libre con arquitectura contemporánea, esculturas públicas (la cúpula geodésica de Buckminster Fuller), galerías y boutiques. Más artístico que Bal Harbour. Louis Vuitton, Hermès, Prada.</div>
+        <div class="must-meta">
+          <span class="meta-item">📍 NE 40th St</span>
+          <span class="meta-item">🚖 20 min</span>
+          <span class="meta-item">⏱️ 2-3h</span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-r">Lujo</span>
+          <span class="tag tag-b">Arquitectura</span>
+        </div>
+        <a href="https://maps.google.com/?q=Miami+Design+District" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ TODO ━━━━━━━━━━ -->
+  <section id="tab-todo" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">Para no olvidar</div>
+      <h2 class="section-title">Lista de pendientes</h2>
+    </div>
+
+    <div class="todo-progress">
+      <div class="todo-prog-label">
+        <span id="prog-label">0 de 7 completados</span>
+        <span class="todo-prog-pct" id="prog-pct">0%</span>
+      </div>
+      <div class="todo-prog-bar"><div class="todo-prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="todo-list">
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Walmart</div>
+          <div class="todo-sub">Supercenter · NE 163rd St · Sáb tras la feria</div>
+        </div>
+        <span class="todo-cat">🛒 Super</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Ropa pádel · Dalvin</div>
+          <div class="todo-sub">iamBeachTennis · Dom 12-18h (ella puede ir sola)</div>
+        </div>
+        <span class="todo-cat">🎾 Deporte</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Ropa pádel · Manuel</div>
+          <div class="todo-sub">iamBeachTennis · NW 2nd Ave · Dom 12-18h</div>
+        </div>
+        <span class="todo-cat">🎾 Deporte</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Cargador anillo / Fitbit</div>
+          <div class="todo-sub">Best Buy · 1131 5th St · Dom noche al salir de la feria</div>
+        </div>
+        <span class="todo-cat">⚡ Tech</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Chick-fil-A</div>
+          <div class="todo-sub">NMB · Sáb noche o Lun mañana · ⚠️ Cerrado domingos</div>
+        </div>
+        <span class="todo-cat">🍗 Comida</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Outlet</div>
+          <div class="todo-sub">Dolphin Mall (35') o Sawgrass Mills (50') · Lun si hay tiempo</div>
+        </div>
+        <span class="todo-cat">🛍️ Shopping</span>
+      </div>
+      <div class="todo-item" data-todo>
+        <div class="check-box">✓</div>
+        <div class="todo-body">
+          <div class="todo-label">Restaurante hindú</div>
+          <div class="todo-sub">Akash (vie o sáb) · Rishtedar (dom) · Reservar antes</div>
+        </div>
+        <span class="todo-cat">🍛 Comida</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ COMER ━━━━━━━━━━ -->
+  <section id="tab-eat" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">Dónde comer</div>
+      <h2 class="section-title">Para todas las hambres</h2>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🍛 Restaurante hindú · prioritario</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Akash Indian Restaurant</span><span class="card-rating">⭐ 4.6</span></div>
+      <div class="card-addr">1435 Alton Rd, Miami Beach · 8 min andando del hotel</div>
+      <div class="card-note">El mejor hindú de Miami Beach. Palak paneer y butter chicken excepcionales. Terraza preciosa. Cerrado martes — plan vie o sáb noche.</div>
+      <div class="tags"><span class="tag tag-g">Muy recomendado</span><span class="tag tag-a">Precio medio</span><span class="tag tag-b">Terraza</span></div>
+      <a href="https://maps.google.com/?q=Akash+Indian+Restaurant+1435+Alton+Rd+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Rishtedar</span><span class="card-rating">⭐ 4.7</span></div>
+      <div class="card-addr">232 NW 24th St, Miami (Wynwood) · 20 min en Uber</div>
+      <div class="card-note">Hindú moderno de lujo en Wynwood. Bollywood vibes y mucho ambiente. Si ella pasa el domingo por Wynwood, os encontráis a cenar directo.</div>
+      <div class="tags"><span class="tag tag-g">Muy recomendado</span><span class="tag tag-r">Upscale</span><span class="tag tag-p">Ambiente</span></div>
+      <a href="https://maps.google.com/?q=Rishtedar+232+NW+24th+St+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🍗 Chick-fil-A · ⚠️ Cerrado domingos</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Chick-fil-A · North Miami Beach</span><span class="card-rating">⭐ 4.0</span></div>
+      <div class="card-addr">820 N Miami Beach Blvd · Junto al Walmart · Abre 6:30am</div>
+      <div class="card-note">A 2 min andando del Walmart — dos en uno el sábado. También perfecto el lunes antes del aeropuerto.</div>
+      <div class="tags"><span class="tag tag-r">Cerrado domingos</span><span class="tag tag-g">Desde 6:30am</span></div>
+      <a href="https://maps.google.com/?q=Chick-fil-A+820+N+Miami+Beach+Blvd" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🌅 Cenas y brunch especiales</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Sola Miami Beach</span><span class="card-rating">⭐ 4.8</span></div>
+      <div class="card-addr">1000 Collins Ave · Desde las 10am</div>
+      <div class="card-note">El mejor brunch de la zona. Mimosas sin límite, DJ junto a la piscina. Perfecto para ella el sábado por la mañana.</div>
+      <div class="tags"><span class="tag tag-g">Mejor brunch</span><span class="tag tag-b">Mimosas ♾</span></div>
+      <a href="https://maps.google.com/?q=Sola+Miami+Beach+1000+Collins+Ave" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Baia Beach Club</span><span class="card-rating">⭐ 4.2</span></div>
+      <div class="card-addr">1100 West Ave, Miami Beach · Frente a la bahía</div>
+      <div class="card-note">Vista al skyline al atardecer. Mariscos, coctelería y ambiente romántico. Cena del sábado juntos.</div>
+      <div class="tags"><span class="tag tag-b">Vistas al mar</span><span class="tag tag-p">Romántico</span></div>
+      <a href="https://maps.google.com/?q=Baia+Beach+Club+1100+West+Ave+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>☕ Bonus · clásicos de Miami</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">La Sandwicherie</span><span class="card-rating">⭐ 4.7</span></div>
+      <div class="card-addr">229 14th St, Miami Beach · Abierto hasta las 5am</div>
+      <div class="card-note">Institución de South Beach desde 1988. Sandwiches franceses gigantes, smoothies y zumo de zanahoria-jengibre. Para snack rápido o late-night.</div>
+      <div class="tags"><span class="tag tag-g">Clásico</span><span class="tag tag-a">Barato</span><span class="tag tag-b">Hasta 5am</span></div>
+      <a href="https://maps.google.com/?q=La+Sandwicherie+229+14th+St+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Versailles · Café cubano</span><span class="card-rating">⭐ 4.5</span></div>
+      <div class="card-addr">3555 SW 8th St, Little Havana · 20 min Uber</div>
+      <div class="card-note">El icono cubano de Miami. Si paráis en Little Havana, un cortadito en la ventanita es obligatorio. Empanadas, croquetas, pastelitos de guayaba.</div>
+      <div class="tags"><span class="tag tag-g">Icónico</span><span class="tag tag-a">Cubano</span></div>
+      <a href="https://maps.google.com/?q=Versailles+Restaurant+Little+Havana" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ COMPRAS ━━━━━━━━━━ -->
+  <section id="tab-shop" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">De compras</div>
+      <h2 class="section-title">Listas prioritarias y bonus</h2>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🎾 Ropa de pádel</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">iamBeachTennis · Para el finde</span><span class="card-rating">⭐ 5.0</span></div>
+      <div class="card-addr">6308 NW 2nd Ave, Miami · Todos los días 12-18h</div>
+      <div class="card-note">Pádel, pickleball y beach tennis. Joseph (el dueño) da descuentos y conoce bien el género. Puedes probar raquetas antes de comprar. Ella puede ir el domingo mientras tú estás en la feria.</div>
+      <div class="tags"><span class="tag tag-g">Abierto domingo</span><span class="tag tag-b">Demo raquetas</span></div>
+      <a href="https://maps.google.com/?q=iamBeachTennis+6308+NW+2nd+Ave+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Padel Padel · Solo entre semana</span><span class="card-rating">⭐ 5.0</span></div>
+      <div class="card-addr">602 NE 36th St, Miami · Lu-Vi 11-17h</div>
+      <div class="card-note">La mejor tienda de pádel de Miami. Alex (el dueño) ayuda mucho. Única en Florida con protectores personalizados. Solo opción si llegáis en día laborable.</div>
+      <div class="tags"><span class="tag tag-r">Cerrado Sáb-Dom</span><span class="tag tag-g">La mejor de Miami</span></div>
+      <a href="https://maps.google.com/?q=Padel+Padel+602+NE+36th+St+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>⚡ Electrónica · Cargador anillo / Fitbit</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Best Buy Miami Beach</span><span class="card-rating">⭐ 4.2</span></div>
+      <div class="card-addr">1131 5th St, Miami Beach · 5 min del hotel · 10am-9pm</div>
+      <div class="card-note">El más cercano y fiable. Cargadores Oura Ring, Fitbit, Google Pixel Watch. Apple Shop y Samsung dentro. Dom noche al salir de la feria.</div>
+      <div class="tags"><span class="tag tag-g">5 min del hotel</span><span class="tag tag-a">Fiable</span></div>
+      <a href="https://maps.google.com/?q=Best+Buy+1131+5th+St+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🛒 Walmart</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Walmart Supercenter</span><span class="card-rating">⭐ 4.1</span></div>
+      <div class="card-addr">1425 NE 163rd St, North Miami Beach · ~20 min Uber</div>
+      <div class="card-note">Chick-fil-A a 2 min andando — plan perfecto el sábado al salir de la feria. Abre hasta las 11pm.</div>
+      <div class="tags"><span class="tag tag-b">Junto a Chick-fil-A</span><span class="tag tag-g">Hasta las 11pm</span></div>
+      <a href="https://maps.google.com/?q=Walmart+Supercenter+1425+NE+163rd+St+North+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🛍️ Outlets</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Dolphin Mall</span><span class="card-rating">⭐ 4.6</span></div>
+      <div class="card-addr">11401 NW 12th St · 35 min Uber</div>
+      <div class="card-note">Gap Factory, Columbia, Nike con 50-75% descuento. Música en vivo. Opción para el lunes si el vuelo es por la tarde.</div>
+      <div class="tags"><span class="tag tag-a">Más cercano</span><span class="tag tag-g">Buenas ofertas</span></div>
+      <a href="https://maps.google.com/?q=Dolphin+Mall+Miami" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Sawgrass Mills</span><span class="card-rating">⭐ 4.6</span></div>
+      <div class="card-addr">12801 W Sunrise Blvd, Sunrise · 45-50 min Uber</div>
+      <div class="card-note">El outlet más grande de EEUU. Miles de marcas y zona de lujo exterior. Necesita un día entero.</div>
+      <div class="tags"><span class="tag tag-r">Más lejos</span><span class="tag tag-b">Más grande de EEUU</span></div>
+      <a href="https://maps.google.com/?q=Sawgrass+Mills+Sunrise+Florida" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+
+    <div class="cat-label"><span class="dot"></span>🚶 Lincoln Road · Junto al hotel</div>
+    <div class="card">
+      <div class="card-top"><span class="card-name">Lincoln Road Shopping District</span><span class="card-rating">⭐ 4.6</span></div>
+      <div class="card-addr">Lincoln Rd, Miami Beach · 2 min andando</div>
+      <div class="card-note">Calle peatonal con tiendas, bares y terrazas. Perfecto para las noches. Hasta la 1am.</div>
+      <div class="tags"><span class="tag tag-g">2 min del hotel</span><span class="tag tag-a">Hasta la 1am</span></div>
+      <a href="https://maps.google.com/?q=Lincoln+Road+Miami+Beach" target="_blank" rel="noopener" class="map-link">↗ Cómo llegar</a>
+    </div>
+  </section>
+
+  <!-- ━━━━━━━━━━ TIPS ━━━━━━━━━━ -->
+  <section id="tab-tips" class="tab-panel" role="tabpanel">
+    <div class="section-head">
+      <div class="section-eyebrow">El insider</div>
+      <h2 class="section-title">Tips clave</h2>
+    </div>
+
+    <div class="tip-section-title">⏰ Específicos del viaje</div>
+    <div class="tip-grid">
+      <div class="tip-card danger">
+        <div class="tip-icon">🎾</div>
+        <div>
+          <div class="tip-title">Padel Padel cierra sábados y domingos</div>
+          <div class="tip-body">La mejor tienda de pádel de Miami (⭐5.0) solo abre Lu-Vi 11-17h. Con feria los dos días, la alternativa es iamBeachTennis — abierto todos los días 12-18h. Ella puede ir el domingo.</div>
+        </div>
+      </div>
+      <div class="tip-card warn">
+        <div class="tip-icon">🍗</div>
+        <div>
+          <div class="tip-title">Chick-fil-A cierra los domingos</div>
+          <div class="tip-body">Sábado al salir de la feria (junto al Walmart, dos en uno) o lunes mañana antes del aeropuerto (abre 6:30am).</div>
+        </div>
+      </div>
+      <div class="tip-card warn">
+        <div class="tip-icon">🍛</div>
+        <div>
+          <div class="tip-title">Reserva Akash con antelación</div>
+          <div class="tip-body">Se llena los fines de semana. Resérvalo online antes de llegar. Cerrado los martes — viernes o sábado noche son las opciones.</div>
+        </div>
+      </div>
+      <div class="tip-card good">
+        <div class="tip-icon">🗓️</div>
+        <div>
+          <div class="tip-title">Plan óptimo para ella los dos días de feria</div>
+          <div class="tip-body">Sáb: brunch Sola + spa The Standard + Lincoln Road. Dom: iamBeachTennis + Wynwood → os encontráis a cenar en Rishtedar.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🚗</div>
+        <div>
+          <div class="tip-title">Distancias en Uber (ida aproximada)</div>
+          <div class="tip-body">Walmart/Chick-fil-A NMB ~$15. Wynwood ~$12. iamBeachTennis ~$14. Dolphin Mall ~$35. Sawgrass ~$55.</div>
+        </div>
+      </div>
+      <div class="tip-card good">
+        <div class="tip-icon">⚡</div>
+        <div>
+          <div class="tip-title">Cargador: Best Buy a 5 min del hotel</div>
+          <div class="tip-body">1131 5th St. Abre hasta las 9pm. Cargadores Oura Ring, Fitbit, Pixel Watch. Dom noche al salir de la feria es el momento ideal.</div>
+        </div>
+      </div>
+      <div class="tip-card info">
+        <div class="tip-icon">📍</div>
+        <div>
+          <div class="tip-title">El hotel es el centro de todo</div>
+          <div class="tip-body">Lincoln Rd a 2 min, playa a 10 min, Best Buy a 5 min, Sola y Akash a 8 min. Solo Uber para Walmart, pádel y Wynwood.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-section-title">🌴 Clima y ambiente · Miami fin de mayo</div>
+    <div class="tip-grid">
+      <div class="tip-card warn">
+        <div class="tip-icon">🌡️</div>
+        <div>
+          <div class="tip-title">Calor y humedad altos</div>
+          <div class="tip-body">29-32°C, humedad 75-85%. Tormentas eléctricas casi diarias por la tarde (cortas, 20-40 min). Lleva paraguas plegable o impermeable ligero.</div>
+        </div>
+      </div>
+      <div class="tip-card danger">
+        <div class="tip-icon">☀️</div>
+        <div>
+          <div class="tip-title">Sol brutal · SPF 50+ obligatorio</div>
+          <div class="tip-body">Aunque esté nublado, el UV es muy alto. Sombrero, gafas y reaplicar cada 2h. Quemarse el primer día arruina el resto del viaje.</div>
+        </div>
+      </div>
+      <div class="tip-card good">
+        <div class="tip-icon">💧</div>
+        <div>
+          <div class="tip-title">Hidratación constante</div>
+          <div class="tip-body">2-3L agua al día mínimo. Hay fuentes en la playa pero compensa llevar botella reutilizable. Evita el alcohol en pleno sol.</div>
+        </div>
+      </div>
+      <div class="tip-card info">
+        <div class="tip-icon">🌅</div>
+        <div>
+          <div class="tip-title">Hora dorada para fotos</div>
+          <div class="tip-body">Amanecer ~6:30am (playa hacia el este — vista privilegiada). Puesta ~8:00pm (mejor desde la bahía o un rooftop). El sábado en Baia coincide perfecto.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-section-title">💵 Logística y dinero</div>
+    <div class="tip-grid">
+      <div class="tip-card">
+        <div class="tip-icon">💳</div>
+        <div>
+          <div class="tip-title">Propinas — 18-20% en restaurantes</div>
+          <div class="tip-body">A veces ya viene incluido como "service charge" (revisa la cuenta). Uber 10-15%. Bell boy $2-5 por maleta. Camarera de hotel $2-5/día.</div>
+        </div>
+      </div>
+      <div class="tip-card good">
+        <div class="tip-icon">💰</div>
+        <div>
+          <div class="tip-title">Tarjeta en todos lados, poco cash</div>
+          <div class="tip-body">Card funciona en cualquier sitio. Lleva $50-100 cash solo para propinas pequeñas, valet parking o mercadillos de Wynwood.</div>
+        </div>
+      </div>
+      <div class="tip-card warn">
+        <div class="tip-icon">🅿️</div>
+        <div>
+          <div class="tip-title">No alquiles coche para South Beach</div>
+          <div class="tip-body">Parking $30-50/día en el hotel + caos de Collins Ave. Uber/Lyft es muchísimo más eficiente. Sólo tiene sentido si vais a varios outlets.</div>
+        </div>
+      </div>
+      <div class="tip-card info">
+        <div class="tip-icon">📱</div>
+        <div>
+          <div class="tip-title">Datos móviles</div>
+          <div class="tip-body">Si no tienes plan internacional, eSIM con Airalo (5GB ~$15) antes de salir, o SIM física en cualquier 7-Eleven al llegar.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🌐</div>
+        <div>
+          <div class="tip-title">Español funciona en todos lados</div>
+          <div class="tip-body">Miami es bilingüe. En South Beach y Little Havana incluso más español que inglés. No hay barrera idiomática.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🚖</div>
+        <div>
+          <div class="tip-title">Uber vs Lyft</div>
+          <div class="tip-body">Ambos funcionan. Uber suele estar 10-15% más barato en Miami. Lyft mejor servicio al cliente. Compara antes de pedir.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-section-title">🌃 Seguridad y noche</div>
+    <div class="tip-grid">
+      <div class="tip-card warn">
+        <div class="tip-icon">🌙</div>
+        <div>
+          <div class="tip-title">Ocean Drive de madrugada</div>
+          <div class="tip-body">Después de medianoche puede ponerse sketchy entre 5th-15th. Quédate en Lincoln Rd o zonas iluminadas. Uber siempre que puedas.</div>
+        </div>
+      </div>
+      <div class="tip-card info">
+        <div class="tip-icon">🦟</div>
+        <div>
+          <div class="tip-title">Mosquitos en Wynwood al atardecer</div>
+          <div class="tip-body">La zona tiene canales cercanos. Lleva repelente o quédate en sitios con AC al caer la tarde. No es agresivo pero sí molesto.</div>
+        </div>
+      </div>
+      <div class="tip-card good">
+        <div class="tip-icon">🏖️</div>
+        <div>
+          <div class="tip-title">Playa pública gratuita</div>
+          <div class="tip-body">Toda la playa de Miami Beach es pública. El hotel suele dar toallas y sombrillas. Si no, $10-15 alquilando en la arena.</div>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">👔</div>
+        <div>
+          <div class="tip-title">Dress code en cenas</div>
+          <div class="tip-body">Baia y Rishtedar piden smart casual: zapatos cerrados, camisa o polo. No chanclas. Lincoln Rd y brunch son casual total.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-section-title">🆘 Por si acaso</div>
+    <div class="tip-grid">
+      <div class="tip-card danger">
+        <div class="tip-icon">🚑</div>
+        <div>
+          <div class="tip-title">Emergencias · 911</div>
+          <div class="tip-body">Hospital más cercano: Mount Sinai Medical Center (4300 Alton Rd) — 10 min del hotel. Urgent care 24h en CVS MinuteClinic.</div>
+        </div>
+      </div>
+      <div class="tip-card warn">
+        <div class="tip-icon">🌀</div>
+        <div>
+          <div class="tip-title">Temporada de huracanes empieza el 1 de junio</div>
+          <div class="tip-body">A principios de junio el riesgo es bajísimo, pero conviene mirar el parte el día antes. Si hay aviso, las tormentas son cortas pero intensas.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span class="footer-orn">✦</span> Hecho con cariño <span class="footer-orn">·</span> Mayo 2026 <span class="footer-orn">✦</span>
+  </div>
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  // ━━━━━━━━━━ DATA ━━━━━━━━━━
+  const PLACES = [
+    { name: 'Albion Hotel ★', lat: 25.7898, lng: -80.1331, cat: 'hotel', icon: '★', note: 'Vuestra base · Lincoln Road a 2 min · Feria al lado', addr: '1650 James Ave, Miami Beach' },
+    { name: 'Miami Beach Convention Center', lat: 25.7951, lng: -80.1330, cat: 'plan', icon: '🎪', note: 'Sede de la feria · Sáb y Dom · 5 min andando del Albion', addr: '1901 Convention Center Dr' },
+    { name: 'Akash Indian Restaurant', lat: 25.7864, lng: -80.1408, cat: 'eat', icon: '🍛', note: '⭐4.6 · Mejor hindú · Vie o Sáb', addr: '1435 Alton Rd, Miami Beach' },
+    { name: 'Rishtedar (Wynwood)', lat: 25.7999, lng: -80.1997, cat: 'eat', icon: '🍛', note: '⭐4.7 · Hindú moderno · Dom', addr: '232 NW 24th St, Miami' },
+    { name: 'Sola Miami Beach', lat: 25.7807, lng: -80.1318, cat: 'eat', icon: '🥂', note: '⭐4.8 · Brunch · Sáb (ella)', addr: '1000 Collins Ave, Miami Beach' },
+    { name: 'Baia Beach Club', lat: 25.7818, lng: -80.1428, cat: 'eat', icon: '🌅', note: '⭐4.2 · Skyline · Cena Sáb', addr: '1100 West Ave, Miami Beach' },
+    { name: 'Chick-fil-A NMB', lat: 25.9284, lng: -80.1834, cat: 'eat', icon: '🍗', note: '⭐4.0 · Sáb o Lun · Cerrado Dom', addr: '820 N Miami Beach Blvd' },
+    { name: 'Best Buy Miami Beach', lat: 25.7748, lng: -80.1400, cat: 'shop', icon: '⚡', note: '⭐4.2 · Cargador · 5 min hotel', addr: '1131 5th St, Miami Beach' },
+    { name: 'Walmart Supercenter', lat: 25.9278, lng: -80.1712, cat: 'shop', icon: '🛒', note: '⭐4.1 · Sáb noche', addr: '1425 NE 163rd St, North Miami Beach' },
+    { name: 'iamBeachTennis', lat: 25.8337, lng: -80.2005, cat: 'shop', icon: '🎾', note: '⭐5.0 · Pádel · Dom 12-18h', addr: '6308 NW 2nd Ave, Miami' },
+    { name: 'Padel Padel', lat: 25.8106, lng: -80.1864, cat: 'shop', icon: '🎾', note: '⭐5.0 · Solo Lu-Vi 11-17h', addr: '602 NE 36th St, Miami' },
+    { name: 'Lincoln Road', lat: 25.7901, lng: -80.1348, cat: 'plan', icon: '🚶', note: '2 min del hotel · Hasta 1am', addr: 'Lincoln Rd, Miami Beach' },
+    { name: 'The Standard Spa', lat: 25.7918, lng: -80.1491, cat: 'plan', icon: '🧖', note: 'Spa · Sáb mañana (ella)', addr: '40 Island Ave, Miami Beach' },
+    { name: 'Wynwood Art District', lat: 25.8015, lng: -80.1991, cat: 'plan', icon: '🎨', note: 'Murales · Dom tarde (ella)', addr: 'NW 2nd Ave, Wynwood' },
+    { name: 'Dolphin Mall', lat: 25.7874, lng: -80.3801, cat: 'shop', icon: '🛍', note: '⭐4.6 · Outlet · 35 min Uber', addr: '11401 NW 12th St, Miami' },
+    // ⭐ Imprescindibles
+    { name: 'Ocean Drive · Art Deco', lat: 25.7820, lng: -80.1300, cat: 'plan', icon: '🌃', note: '⭐ TOP · Distrito Art Deco · Mejor de noche', addr: '5th-15th St, Miami Beach' },
+    { name: 'Wynwood Walls', lat: 25.8011, lng: -80.1991, cat: 'plan', icon: '🖼', note: '⭐ TOP · Street art icónico · $12 · Mañana', addr: '2516 NW 2nd Ave, Wynwood' },
+    { name: 'South Pointe Park', lat: 25.7677, lng: -80.1346, cat: 'plan', icon: '🌅', note: '⭐ TOP · Sunset · Skyline · Cruceros · Gratis', addr: 'South Pointe Dr, Miami Beach' },
+    { name: 'Calle Ocho · Little Havana', lat: 25.7656, lng: -80.2200, cat: 'plan', icon: '🇨🇺', note: '⭐ TOP · Cultural · Domino Park · Cortadito', addr: 'SW 8th St, Little Havana' },
+    { name: 'Vizcaya Museum', lat: 25.7440, lng: -80.2103, cat: 'plan', icon: '🏛', note: '⭐ TOP · Villa renacentista · Jardines · $25', addr: '3251 S Miami Ave, Coconut Grove' },
+  ];
+
+  const CAT_COLORS = {
+    hotel: '#E89020',
+    eat: '#FF6B5C',
+    shop: '#0A4D5C',
+    plan: '#EC4B8E'
+  };
+
+  // ━━━━━━━━━━ TAB SWITCHING ━━━━━━━━━━
+  function showTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + tabId);
+    const btn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    // Scroll top of content area smoothly
+    if (tabId !== 'plan') {
+      window.scrollTo({ top: document.querySelector('.nav-wrap').offsetTop - 1, behavior: 'smooth' });
+    }
+
+    // Map needs special love
+    if (tabId === 'map') {
+      if (!window._mapInit) {
+        // Wait for panel to be visible
+        setTimeout(initMap, 60);
+      } else {
+        // Already initialized — just fix sizing
+        setTimeout(() => { if (window._map) window._map.invalidateSize(); }, 60);
+      }
+    }
+  }
+
+  // ━━━━━━━━━━ TODO ━━━━━━━━━━
+  function toggleTodo(el) {
+    el.classList.toggle('done');
+    const items = document.querySelectorAll('.todo-item');
+    const done = document.querySelectorAll('.todo-item.done').length;
+    const total = items.length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = done + ' de ' + total + ' completados';
+    document.getElementById('prog-pct').textContent = pct + '%';
+  }
+
+  // ━━━━━━━━━━ MAP ━━━━━━━━━━
+  let map, allMarkers = [], routeLines = [], currentLayer, layerLight, layerSat;
+  let routeVisible = false;
+
+  function buildHotelPin() {
+    const html = `<div class="hotel-marker"><span class="star">★</span></div>`;
+    return L.divIcon({
+      html: html,
+      className: '',
+      iconSize: [52, 52],
+      iconAnchor: [26, 26],
+      popupAnchor: [0, -24]
+    });
+  }
+
+  function buildPin(p) {
+    if (p.cat === 'hotel') return buildHotelPin();
+    const color = CAT_COLORS[p.cat];
+    const html = `
+      <div class="pin-wrap">
+        <div class="pin-shape" style="background:${color}">
+          <span class="pin-emoji">${p.icon}</span>
+        </div>
+      </div>`;
+    return L.divIcon({
+      html: html,
+      className: '',
+      iconSize: [36, 44],
+      iconAnchor: [18, 40],
+      popupAnchor: [0, -36]
+    });
+  }
+
+  function popupContent(p) {
+    const q = encodeURIComponent(p.name + ' ' + (p.addr || ''));
+    return `
+      <span class="popup-name">${p.name}</span>
+      <div class="popup-note">${p.note}</div>
+      <div style="font-size:0.7rem;color:#8B8593;margin-bottom:0.3rem">📍 ${p.addr || ''}</div>
+      <div class="popup-actions">
+        <a class="popup-btn primary" href="https://maps.google.com/?q=${q}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
+      </div>`;
+  }
+
+  function initMap() {
+    if (window._mapInit) return;
+    window._mapInit = true;
+
+    map = L.map('map', {
+      zoomControl: true,
+      scrollWheelZoom: false,
+      doubleClickZoom: true,
+      tap: true
+    }).setView([25.82, -80.18], 11);
+    window._map = map;
+
+    // Enable scroll zoom only on focus / hover for usability
+    map.on('focus', () => map.scrollWheelZoom.enable());
+    map.on('blur', () => map.scrollWheelZoom.disable());
+    document.getElementById('map').addEventListener('click', () => {
+      if (!map.scrollWheelZoom.enabled()) map.scrollWheelZoom.enable();
+    });
+
+    // Layers
+    layerLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap © CARTO',
+      maxZoom: 19,
+      subdomains: 'abcd'
+    });
+    layerSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri',
+      maxZoom: 19
+    });
+
+    layerLight.addTo(map);
+    currentLayer = 'light';
+
+    // Markers
+    const hotel = PLACES.find(p => p.cat === 'hotel');
+    PLACES.forEach((p, i) => {
+      const m = L.marker([p.lat, p.lng], { icon: buildPin(p) })
+        .bindPopup(popupContent(p), { maxWidth: 240, closeButton: true });
+      m._cat = p.cat;
+      m._place = p;
+      m.addTo(map);
+      allMarkers.push(m);
+    });
+
+    // Hidden route lines (drawn but invisible until toggled)
+    if (hotel) {
+      PLACES.forEach(p => {
+        if (p === hotel) return;
+        const line = L.polyline(
+          [[hotel.lat, hotel.lng], [p.lat, p.lng]],
+          {
+            color: CAT_COLORS[p.cat],
+            weight: 2,
+            opacity: 0,
+            dashArray: '4 6',
+            interactive: false
+          }
+        ).addTo(map);
+        routeLines.push(line);
+      });
+    }
+
+    // Fit bounds initially
+    setTimeout(() => {
+      map.invalidateSize();
+      fitAll();
+    }, 100);
+  }
+
+  function fitAll() {
+    if (!map || !allMarkers.length) return;
+    const visible = allMarkers.filter(m => map.hasLayer(m));
+    if (!visible.length) return;
+    const group = L.featureGroup(visible);
+    map.flyToBounds(group.getBounds(), { padding: [40, 40], duration: 0.8 });
+  }
+
+  function filterMap(cat) {
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === cat);
+      b.classList.toggle('coral', b.dataset.filter === cat);
+    });
+    allMarkers.forEach(m => {
+      const show = cat === 'all' || m._cat === cat;
+      if (show && !map.hasLayer(m)) map.addLayer(m);
+      else if (!show && map.hasLayer(m)) map.removeLayer(m);
+    });
+    setTimeout(fitAll, 100);
+  }
+
+  function switchLayer(layer) {
+    if (!map) return;
+    document.querySelectorAll('.filter-btn[data-layer]').forEach(b => {
+      b.classList.toggle('active', b.dataset.layer === layer);
+    });
+    if (layer === 'light' && currentLayer !== 'light') {
+      map.removeLayer(layerSat); layerLight.addTo(map); currentLayer = 'light';
+    } else if (layer === 'sat' && currentLayer !== 'sat') {
+      map.removeLayer(layerLight); layerSat.addTo(map); currentLayer = 'sat';
+    }
+  }
+
+  function toggleRoute() {
+    if (!map) return;
+    routeVisible = !routeVisible;
+    routeLines.forEach(l => l.setStyle({ opacity: routeVisible ? 0.55 : 0 }));
+    const btn = document.getElementById('btn-route');
+    btn.classList.toggle('active', routeVisible);
+  }
+
+  // ━━━━━━━━━━ COUNTDOWN ━━━━━━━━━━
+  function updateCountdown() {
+    const trip = new Date('2026-05-30T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((trip - today) / (1000 * 60 * 60 * 24));
+    const el = document.getElementById('cd-num');
+    if (!el) return;
+    if (diff > 0) el.textContent = diff;
+    else if (diff === 0) { el.textContent = '¡HOY!'; }
+    else if (diff < 0 && diff > -4) { el.textContent = '¡En curso!'; }
+    else { el.textContent = '✓'; document.querySelector('.countdown').innerHTML = '<span style="color:#FFE39A">✓</span> Viaje completado'; }
+  }
+
+  // ━━━━━━━━━━ BOOTSTRAP ━━━━━━━━━━
+  function init() {
+    // Tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => showTab(btn.dataset.tab));
+    });
+    // Todo items
+    document.querySelectorAll('[data-todo]').forEach(item => {
+      item.addEventListener('click', () => toggleTodo(item));
+    });
+    // Map filters
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => filterMap(btn.dataset.filter));
+    });
+    // Layer buttons
+    document.querySelectorAll('.filter-btn[data-layer]').forEach(btn => {
+      btn.addEventListener('click', () => switchLayer(btn.dataset.layer));
+    });
+    // Route + fit
+    const routeBtn = document.getElementById('btn-route');
+    if (routeBtn) routeBtn.addEventListener('click', toggleRoute);
+    const fitBtn = document.getElementById('btn-fit');
+    if (fitBtn) fitBtn.addEventListener('click', fitAll);
+
+    // Countdown
+    updateCountdown();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
